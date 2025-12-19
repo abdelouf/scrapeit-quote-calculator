@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>ScrapeIT Quote Calculator</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="appHeader">
+    <div class="container headFlex">
+      <div class="heroCopy">
+        <img class="brandMark" src="https://scrape-it.com/wp-content/uploads/2024/11/Logo_no-pay-off-padding-top-and-bottom.png" alt="ScrapeIT" loading="lazy" />
+        <p class="eyebrow">ScrapeIT quoting desk</p>
+        <h1>ScrapeIT Quote Calculator</h1>
+        <p class="subtitle">Estimate engineering effort, traffic, and proxy costs before sending a ScrapeIT proposal.</p>
+      </div>
+      <div class="actionGroup">
+        <button class="btn ghost" id="btnReset">Reset</button>
+        <button class="btn ghost" id="btnExport">Export Quotation</button>
+        <button class="btn primary" id="btnSave">Save Preset</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container layout">
+    <section class="panel">
+      <div class="sectionTitle">
+        <h2>Project Inputs</h2>
+        <p>ScrapeIT baseline effort, scale, and operating assumptions.</p>
+      </div>
+
+      <div class="inputGrid two">
+        <label class="field">
+          <span>Currency</span>
+          <select id="currency">
+            <option value="USD">USD</option>
+            <option value="EUR">EUR</option>
+            <option value="MAD">MAD</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Hourly rate</span>
+          <input id="hourlyRate" type="number" min="0" step="1" value="35" />
+        </label>
+      </div>
+
+      <div class="inputGrid two">
+        <label class="field">
+          <span>Setup hours (base)</span>
+          <input id="setupHours" type="number" min="0" step="1" value="20" />
+        </label>
+
+        <label class="field">
+          <span>Monthly maintenance hours</span>
+          <input id="monthlyHours" type="number" min="0" step="1" value="6" />
+        </label>
+      </div>
+
+      <div class="sectionDivider">
+        <h3>Traffic & Scale</h3>
+      </div>
+
+      <div class="inputGrid two">
+        <label class="field">
+          <span>Expected rows (records)</span>
+          <input id="rows" type="number" min="1" step="1" value="10000" />
+        </label>
+
+        <label class="field">
+          <span>Requests per row</span>
+          <input id="reqPerRow" type="number" min="1" step="1" value="2" />
+        </label>
+      </div>
+
+      <div class="inputGrid two">
+        <label class="field">
+          <span>Avg response size (KB)</span>
+          <input id="avgKb" type="number" min="1" step="1" value="250" />
+        </label>
+
+        <label class="field">
+          <span>Retry factor (%)</span>
+          <input id="retryPct" type="number" min="0" step="1" value="20" />
+        </label>
+      </div>
+
+      <div class="inputGrid two">
+        <label class="field">
+          <span>Block risk (0–5)</span>
+          <select id="blockRisk">
+            <option value="0">0 (Low)</option>
+            <option value="1">1</option>
+            <option value="2" selected>2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5 (High)</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>Data complexity (0–5)</span>
+          <select id="complexity">
+            <option value="0">0 (Simple)</option>
+            <option value="1">1</option>
+            <option value="2" selected>2</option>
+            <option value="3">3</option>
+            <option value="4">4</option>
+            <option value="5">5 (Hard)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="inputGrid two">
+        <label class="field">
+          <span>Infra + storage (monthly)</span>
+          <input id="infraMonthly" type="number" min="0" step="1" value="25" />
+        </label>
+
+        <label class="field">
+          <span>Profit margin (%)</span>
+          <input id="marginPct" type="number" min="0" step="1" value="30" />
+        </label>
+      </div>
+
+      <div class="sectionDivider">
+        <h3>Model tuning</h3>
+        <p>Override how risk, complexity, and block pressure influence the calculator.</p>
+      </div>
+
+      <div class="inputGrid two">
+        <label class="field">
+          <span>Setup boost per block (%)</span>
+          <input id="factorRiskBlock" type="number" min="0" step="0.1" value="10" />
+        </label>
+
+        <label class="field">
+          <span>Setup boost per complexity point (%)</span>
+          <input id="factorComplexity" type="number" min="0" step="0.1" value="8" />
+        </label>
+      </div>
+
+      <div class="inputGrid two">
+        <label class="field">
+          <span>Retry waste per block (%)</span>
+          <input id="factorWasteBlock" type="number" min="0" step="0.1" value="6" />
+        </label>
+
+        <label class="field">
+          <span>Monthly block lift (%)</span>
+          <input id="factorMonthlyBlock" type="number" min="0" step="0.1" value="5" />
+        </label>
+      </div>
+
+      <div class="inputGrid two">
+        <label class="field">
+          <span>High-risk threshold (0–5)</span>
+          <input id="factorHighRiskThreshold" type="number" min="0" max="5" step="1" value="4" />
+        </label>
+
+        <label class="field">
+          <span>High-risk proxy penalty (%)</span>
+          <input id="factorHighRiskPenalty" type="number" min="0" step="0.5" value="10" />
+        </label>
+      </div>
+
+      <div class="infoActions">
+        <p class="infoText">
+          ScrapeIT's smart model automatically boosts engineering hours and retry waste when block risk or complexity increases—adjust the tuning knobs above whenever a prospect needs different assumptions.
+        </p>
+        <button class="btn link" id="btnCalcDetails">How the math works</button>
+      </div>
+    </section>
+
+    <section class="panel stack">
+      <div class="sectionTitle">
+        <h2>Quote Summary</h2>
+        <p>Quick view of requests, data transfer, and ScrapeIT engineering cost.</p>
+      </div>
+
+      <div class="kpiGrid">
+        <div class="kpiCard">
+          <p class="label">Estimated requests</p>
+          <p class="value" id="kpiRequests">—</p>
+        </div>
+        <div class="kpiCard">
+          <p class="label">Estimated traffic</p>
+          <p class="value" id="kpiTraffic">—</p>
+        </div>
+        <div class="kpiCard">
+          <p class="label">Engineering (setup)</p>
+          <p class="value" id="kpiSetup">—</p>
+        </div>
+      </div>
+
+      <div class="sectionTitle tight">
+        <h3>Proxy Providers</h3>
+        <button class="btn outline" id="btnManageProviders">Manage list</button>
+      </div>
+
+      <div class="providerChips" id="providerChips"></div>
+
+      <div class="sectionTitle tight">
+        <h3>Monthly proxy cost</h3>
+      </div>
+      <div class="tableWrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Provider</th>
+              <th>Model</th>
+              <th>Estimated proxy cost</th>
+              <th>Recommended?</th>
+            </tr>
+          </thead>
+          <tbody id="providerRows"></tbody>
+        </table>
+      </div>
+
+      <div class="sectionTitle tight">
+        <h3>Total price suggestion</h3>
+      </div>
+      <div class="totalBox">
+        <div class="totalCard">
+          <p class="label">One-time setup (with margin)</p>
+          <p class="totalValue" id="totalSetup">—</p>
+        </div>
+        <div class="totalCard">
+          <p class="label">Monthly (maintenance + infra + proxy + margin)</p>
+          <p class="totalValue" id="totalMonthly">—</p>
+        </div>
+      </div>
+
+      <p class="infoText small">
+        Use the Export button for a polished printable summary you can drop into ScrapeIT proposals. Always confirm ToS compliance for every target.
+      </p>
+    </section>
+  </main>
+
+  <div class="modalOverlay hidden" id="providerModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="providerModalTitle">
+      <div class="modalHeader">
+        <div>
+          <p class="eyebrow small">ScrapeIT</p>
+          <h3 id="providerModalTitle">Add proxy provider</h3>
+          <p class="modalSub">Capture a provider option so ScrapeIT can compare sourcing routes.</p>
+        </div>
+        <button type="button" class="iconButton" id="providerModalClose" aria-label="Close dialog">&times;</button>
+      </div>
+      <form id="providerForm">
+        <div class="modalFields">
+          <label class="field">
+            <span>Provider name *</span>
+            <input id="providerNameInput" type="text" placeholder="e.g. Bright Data" required />
+          </label>
+          <label class="field">
+            <span>Pricing model</span>
+            <select id="providerModelInput">
+              <option value="perGB">per GB</option>
+              <option value="per1kRequests">per 1k requests</option>
+              <option value="hybrid">hybrid (max)</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Cost / GB</span>
+            <input id="providerPerGBInput" type="number" min="0" step="0.01" value="0" />
+          </label>
+          <label class="field">
+            <span>Cost / 1k requests</span>
+            <input id="providerPer1kInput" type="number" min="0" step="0.01" value="0" />
+          </label>
+          <label class="field full">
+            <span>Notes</span>
+            <textarea id="providerNotesInput" rows="3" placeholder="Plan details, quality notes, geo coverage"></textarea>
+          </label>
+        </div>
+        <div class="modalActions">
+          <button type="button" class="btn ghost" id="providerModalCancel">Cancel</button>
+          <button type="submit" class="btn primary">Add provider</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modalOverlay hidden" id="providerManagerModal" aria-hidden="true">
+    <div class="modal wide" role="dialog" aria-modal="true" aria-labelledby="providerManagerTitle">
+      <div class="modalHeader">
+        <div>
+          <p class="eyebrow small">ScrapeIT</p>
+          <h3 id="providerManagerTitle">Manage proxy providers</h3>
+          <p class="modalSub">Enable, disable, or edit provider assumptions without stretching the main layout.</p>
+        </div>
+        <button type="button" class="iconButton" id="providerManagerClose" aria-label="Close dialog">&times;</button>
+      </div>
+      <div class="modalBody">
+        <div class="providerList" id="providers"></div>
+      </div>
+      <div class="modalActions">
+        <button type="button" class="btn ghost" id="providerManagerCancel">Done</button>
+        <button type="button" class="btn primary" id="btnAddProvider">+ Add provider</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modalOverlay hidden" id="calcModal" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="calcModalTitle">
+      <div class="modalHeader">
+        <div>
+          <p class="eyebrow small">ScrapeIT guide</p>
+          <h3 id="calcModalTitle">How the calculator works</h3>
+          <p class="modalSub">Use this quick primer when prospects ask how we size a scraping program.</p>
+        </div>
+        <button type="button" class="iconButton" id="calcModalClose" aria-label="Close dialog">&times;</button>
+      </div>
+      <div class="modalBody">
+        <section class="modalSection">
+          <h4>1. Scale & traffic</h4>
+          <p>We start with rows × requests per row, then add retry + block risk headroom to get total requests and convert payload size into GB.</p>
+          <ul class="modalList">
+            <li><strong>Requests:</strong> rows × req/row × waste multiplier.</li>
+            <li><strong>Traffic:</strong> requests × avg KB ÷ 1024 ÷ 1024.</li>
+          </ul>
+        </section>
+        <section class="modalSection">
+          <h4>2. Engineering effort</h4>
+          <p>Block risk and complexity increase both setup and maintenance hours before we multiply by the hourly rate.</p>
+          <ul class="modalList">
+            <li><strong>Setup hours:</strong> base × (1 + block × block boost + complexity × complexity boost).</li>
+            <li><strong>Monthly hours:</strong> base × (1 + block × maintenance lift).</li>
+          </ul>
+        </section>
+        <section class="modalSection">
+          <h4>3. Proxy sourcing</h4>
+          <p>Each provider can price per GB, per 1k requests, or hybrid (take the larger). We flag the cheapest enabled option as recommended.</p>
+          <ul class="modalList">
+            <li>Traffic × $/GB for bandwidth plans.</li>
+            <li>Requests ÷ 1k × $/1k for request plans.</li>
+            <li>Hybrid = max of both numbers.</li>
+          </ul>
+        </section>
+        <section class="modalSection">
+          <h4>4. Margin & totals</h4>
+          <p>We apply the margin slider on top of the engineering + infra + cheapest proxy subtotal.</p>
+          <ul class="modalList">
+            <li><strong>Setup total:</strong> setup cost × (1 + margin).</li>
+            <li><strong>Monthly total:</strong> (monthly eng + infra + proxy) × (1 + margin).</li>
+          </ul>
+        </section>
+        <div class="modalFootnote">
+          <span>Need deeper detail?</span>
+          <a class="btn link" href="/calculation-guide.html" target="_blank" rel="noopener">Open full calculation guide</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    window.DEFAULT_PROVIDERS = <%- JSON.stringify(defaultProviders || []) %>;
+  </script>
+  <script src="/app.js"></script>
+</body>
+</html>

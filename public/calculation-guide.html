@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ScrapeIT Calculation Guide</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --surface: #ffffff;
+      --border: #e1e5ee;
+      --text: #141a2b;
+      --muted: #6b7285;
+      --accent: #2f4de1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Space Grotesk', 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+    header {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 28px 20px;
+      text-align: center;
+    }
+    header h1 {
+      margin: 6px 0 10px;
+      font-size: 2rem;
+    }
+    header p {
+      margin: 0;
+      color: var(--muted);
+    }
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 32px 20px 60px;
+      display: flex;
+      flex-direction: column;
+      gap: 32px;
+    }
+    section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px 28px;
+      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.05);
+    }
+    section h2 {
+      margin-top: 0;
+      font-size: 1.4rem;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+      font-size: 0.95rem;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: left;
+    }
+    th { background: #f8f9fd; }
+    ul { padding-left: 20px; }
+    .hint {
+      margin-top: 20px;
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .chip {
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      background: #fff;
+    }
+    footer {
+      text-align: center;
+      padding: 24px 20px 40px;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+    a.button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 999px;
+      padding: 10px 18px;
+      border: 1px solid var(--accent);
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+      margin-top: 14px;
+    }
+    @media (max-width: 640px) {
+      section { padding: 20px; }
+      table { font-size: 0.85rem; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <p class="chip" style="display:inline-flex;">ScrapeIT quoting desk</p>
+    <h1>ScrapeIT Calculation Guide</h1>
+    <p>Share this with customers who want to understand how we size a scraping program.</p>
+  </header>
+
+  <main>
+    <section>
+      <h2>1. Inputs We Collect</h2>
+      <p>Every slider or text field feeds the model. The table shows why each matters.</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Group</th>
+            <th>Field</th>
+            <th>Purpose</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Commercial</td><td>Currency</td><td>Defines how all money values display.</td></tr>
+          <tr><td>Commercial</td><td>Hourly rate</td><td>Blended billable rate for engineering hours.</td></tr>
+          <tr><td>Engineering</td><td>Setup hours (base)</td><td>Initial build effort before multipliers.</td></tr>
+          <tr><td>Engineering</td><td>Monthly maintenance</td><td>Recurring effort before multipliers.</td></tr>
+          <tr><td>Scale</td><td>Expected rows</td><td>Total target records.</td></tr>
+          <tr><td>Scale</td><td>Requests per row</td><td>HTTP calls needed for each record.</td></tr>
+          <tr><td>Scale</td><td>Avg response size</td><td>Helps convert requests into GB.</td></tr>
+          <tr><td>Reliability</td><td>Retry factor</td><td>Headroom for timeouts/failures.</td></tr>
+          <tr><td>Reliability</td><td>Block risk (0–5)</td><td>Risk slider that increases hours + proxy waste.</td></tr>
+          <tr><td>Reliability</td><td>Data complexity (0–5)</td><td>Difficulty slider for parsing/structure.</td></tr>
+          <tr><td>Infra</td><td>Infra + storage</td><td>Fixed non-proxy platform cost.</td></tr>
+          <tr><td>Commercial</td><td>Profit margin</td><td>Markup applied to setup and recurring totals.</td></tr>
+          <tr><td>Providers</td><td>Proxy rates</td><td>Each vendor can price per GB, per 1k requests, or hybrid.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section>
+      <h2>2. Requests & Traffic</h2>
+      <ul>
+        <li><strong>Base requests</strong> = rows × requests per row.</li>
+        <li><strong>Waste multiplier</strong> = 1 + retry factor + (block risk × 0.06).</li>
+        <li><strong>Total requests</strong> = ceil(base requests × waste multiplier).</li>
+        <li><strong>Traffic (GB)</strong> = total requests × avg KB ÷ 1024 ÷ 1024.</li>
+      </ul>
+      <p class="hint">This ensures we buy enough proxy bandwidth for retries and blockers.</p>
+    </section>
+
+    <section>
+      <h2>3. Engineering Effort</h2>
+      <ul>
+        <li><strong>Risk multiplier</strong> = 1 + (block risk × 0.10) + (complexity × 0.08).</li>
+        <li><strong>Adjusted setup hours</strong> = base setup × risk multiplier.</li>
+        <li><strong>Adjusted monthly hours</strong> = base monthly × (1 + block risk × 0.05).</li>
+        <li><strong>Setup engineering cost</strong> = adjusted setup hours × hourly rate.</li>
+        <li><strong>Monthly engineering cost</strong> = adjusted monthly hours × hourly rate.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>4. Proxy Cost</h2>
+      <p>We calculate each enabled provider separately.</p>
+      <ul>
+        <li>Per-GB plans → traffic (GB) × $/GB.</li>
+        <li>Per-1k-request plans → (requests ÷ 1000) × $/1k.</li>
+        <li>Hybrid plans → take the higher of the two to stay conservative.</li>
+        <li>Recommended provider = cheapest enabled option, with a slight penalty for ultra-low-cost choices when block risk ≥ 4.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>5. Margin & Final Totals</h2>
+      <ul>
+        <li><strong>Setup total</strong> = setup engineering cost × (1 + margin).</li>
+        <li><strong>Monthly total</strong> = (monthly engineering + infra + cheapest proxy) × (1 + margin).</li>
+      </ul>
+      <p class="hint">Using the cheapest active proxy keeps the quote competitive while still showing every option in the comparison table.</p>
+    </section>
+
+    <section>
+      <h2>6. Export Package</h2>
+      <p>The export button opens a printable summary with:</p>
+      <div class="chips">
+        <span class="chip">Header with scores</span>
+        <span class="chip">KPI cards</span>
+        <span class="chip">Proxy comparison table</span>
+        <span class="chip">Legal reminder</span>
+      </div>
+      <p class="hint">If the browser blocks pop-ups we automatically download a plain-text copy.</p>
+    </section>
+
+    <section>
+      <h2>7. Talking Points</h2>
+      <ul>
+        <li>Risk sliders increase engineering and proxy headroom automatically.</li>
+        <li>Requests per row prevents underestimating multi-page flows.</li>
+        <li>Multiple proxy providers give procurement optionality.</li>
+        <li>Margin slider keeps management/compliance overhead in sync.</li>
+      </ul>
+      <a class="button" href="/" rel="noopener">Back to calculator</a>
+    </section>
+  </main>
+
+  <footer>Generated on ${new Date().toLocaleDateString()} &middot; ScrapeIT</footer>
+</body>
+</html>
