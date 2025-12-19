@@ -141,6 +141,12 @@
           <tr><td>Reliability</td><td>Data complexity (0–5)</td><td>Difficulty slider for parsing/structure.</td></tr>
           <tr><td>Infra</td><td>Infra + storage</td><td>Fixed non-proxy platform cost.</td></tr>
           <tr><td>Commercial</td><td>Profit margin</td><td>Markup applied to setup and recurring totals.</td></tr>
+          <tr><td>Model tuning</td><td>Setup boost per block (%)</td><td>How much each risk point increases setup hours.</td></tr>
+          <tr><td>Model tuning</td><td>Setup boost per complexity point (%)</td><td>Extra setup effort for parsing complexity.</td></tr>
+          <tr><td>Model tuning</td><td>Retry waste per block (%)</td><td>Additional proxy traffic per block risk point.</td></tr>
+          <tr><td>Model tuning</td><td>Monthly block lift (%)</td><td>How block risk inflates maintenance hours.</td></tr>
+          <tr><td>Model tuning</td><td>High-risk threshold</td><td>Block risk level that triggers proxy penalties.</td></tr>
+          <tr><td>Model tuning</td><td>High-risk proxy penalty (%)</td><td>Conservative uplift applied above the threshold.</td></tr>
           <tr><td>Providers</td><td>Proxy rates</td><td>Each vendor can price per GB, per 1k requests, or hybrid.</td></tr>
         </tbody>
       </table>
@@ -150,22 +156,23 @@
       <h2>2. Requests & Traffic</h2>
       <ul>
         <li><strong>Base requests</strong> = rows × requests per row.</li>
-        <li><strong>Waste multiplier</strong> = 1 + retry factor + (block risk × 0.06).</li>
+        <li><strong>Waste multiplier</strong> = 1 + retry factor + (block risk × waste-per-block boost).</li>
         <li><strong>Total requests</strong> = ceil(base requests × waste multiplier).</li>
         <li><strong>Traffic (GB)</strong> = total requests × avg KB ÷ 1024 ÷ 1024.</li>
       </ul>
-      <p class="hint">This ensures we buy enough proxy bandwidth for retries and blockers.</p>
+      <p class="hint">The “Retry waste per block (%)” slider controls that boost so you can dial in aggressive vs. gentle targets.</p>
     </section>
 
     <section>
       <h2>3. Engineering Effort</h2>
       <ul>
-        <li><strong>Risk multiplier</strong> = 1 + (block risk × 0.10) + (complexity × 0.08).</li>
+        <li><strong>Risk multiplier</strong> = 1 + (block risk × setup block boost) + (complexity × complexity boost).</li>
         <li><strong>Adjusted setup hours</strong> = base setup × risk multiplier.</li>
-        <li><strong>Adjusted monthly hours</strong> = base monthly × (1 + block risk × 0.05).</li>
+        <li><strong>Adjusted monthly hours</strong> = base monthly × (1 + block risk × monthly block lift).</li>
         <li><strong>Setup engineering cost</strong> = adjusted setup hours × hourly rate.</li>
         <li><strong>Monthly engineering cost</strong> = adjusted monthly hours × hourly rate.</li>
       </ul>
+      <p class="hint">Those three boosts live in the Model Tuning panel so you can match historic productivity assumptions.</p>
     </section>
 
     <section>
@@ -175,7 +182,7 @@
         <li>Per-GB plans → traffic (GB) × $/GB.</li>
         <li>Per-1k-request plans → (requests ÷ 1000) × $/1k.</li>
         <li>Hybrid plans → take the higher of the two to stay conservative.</li>
-        <li>Recommended provider = cheapest enabled option, with a slight penalty for ultra-low-cost choices when block risk ≥ 4.</li>
+        <li>Recommended provider = cheapest enabled option, with a slight penalty controlled by the “High-risk threshold” and “High-risk proxy penalty (%)” knobs.</li>
       </ul>
     </section>
 
@@ -207,6 +214,7 @@
         <li>Requests per row prevents underestimating multi-page flows.</li>
         <li>Multiple proxy providers give procurement optionality.</li>
         <li>Margin slider keeps management/compliance overhead in sync.</li>
+        <li>Model tuning knobs let you mirror past productivity without touching the code.</li>
       </ul>
       <a class="button" href="/" rel="noopener">Back to calculator</a>
     </section>

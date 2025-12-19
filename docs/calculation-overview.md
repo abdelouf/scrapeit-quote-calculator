@@ -18,12 +18,18 @@ This guide explains how the ScrapeIT Quote Calculator turns the values you enter
 | Reliability | **Data complexity (0–5)** | Semantic difficulty of the extraction (deep nesting, JS rendering, etc.). |
 | Infra | **Infra + storage** | Fixed monthly cloud/storage costs outside proxies. |
 | Commercial | **Profit margin (%)** | Markup applied to both setup and recurring totals. |
+| Model tuning | **Setup boost per block (%)** | How much each risk point increases setup hours. |
+| Model tuning | **Setup boost per complexity point (%)** | Additional setup overhead per complexity point. |
+| Model tuning | **Retry waste per block (%)** | Extra proxy traffic per block risk point. |
+| Model tuning | **Monthly block lift (%)** | How block risk inflates maintenance hours. |
+| Model tuning | **High-risk threshold** | Block risk level that triggers proxy penalties. |
+| Model tuning | **High-risk proxy penalty (%)** | Conservative uplift applied to proxies above the threshold. |
 | Providers | **Proxy model and rates** | Each provider can price per GB, per 1k requests, or a hybrid (max of the two). |
 
 ## 2. Request & Traffic Estimate
 
 1. **Base requests**: `rows × requests_per_row`.
-2. **Waste multiplier** accounts for retries and block risk: `1 + retry_factor + (block_risk × 0.06)` where retry_factor is first turned into a decimal (e.g. 20% → 0.2).
+2. **Waste multiplier** accounts for retries and block risk: `1 + retry_factor + (block_risk × waste_per_block_boost)` where both values come from the UI (retry factor is converted to decimal first, e.g. 20% → 0.2).
 3. **Total requests**: `ceil(base_requests × waste_multiplier)`.
 4. **Traffic (GB)**: `total_requests × avg_kb ÷ 1024 ÷ 1024`.
 
@@ -31,9 +37,9 @@ This tells us how much bandwidth a proxy vendor must deliver.
 
 ## 3. Engineering Hours & Cost
 
-1. **Risk multiplier**: `1 + (block_risk × 0.10) + (complexity × 0.08)`.
+1. **Risk multiplier**: `1 + (block_risk × setup_block_boost) + (complexity × complexity_boost)`.
 2. **Adjusted setup hours**: `setup_hours_base × risk_multiplier`.
-3. **Adjusted monthly hours**: `monthly_hours_base × (1 + block_risk × 0.05)` (maintenance is more sensitive to block risk than complexity).
+3. **Adjusted monthly hours**: `monthly_hours_base × (1 + block_risk × monthly_block_lift)` (maintenance sensitivity is another slider).
 4. **Setup engineering cost**: `adjusted_setup_hours × hourly_rate`.
 5. **Monthly engineering cost**: `adjusted_monthly_hours × hourly_rate`.
 6. **Monthly baseline cost**: `monthly_engineering_cost + infra_monthly` (before proxies).
@@ -46,7 +52,7 @@ For each enabled provider we:
    - `perGB` plans → `traffic_gb × cost_per_gb`.
    - `per1kRequests` plans → `(total_requests ÷ 1000) × cost_per_1k`.
    - `hybrid` plans → take the higher of the two numbers above to stay conservative.
-2. Flag the **recommended provider** as the cheapest option, with a mild penalty on ultra-cheap choices when block risk ≥ 4 (we assume pricier vendors may handle tougher targets better).
+2. Flag the **recommended provider** as the cheapest option, with a penalty that kicks in when the block risk crosses the configurable high-risk threshold (both threshold and penalty % are set in the Model Tuning panel).
 
 The UI and export sheet list every provider with its estimated monthly spend and whether it is the recommended choice.
 
@@ -76,5 +82,6 @@ If the browser blocks pop-ups, we automatically download a plain-text version th
 - **What does “requests per row” mean?** Many scrapes need multiple pages per record (listing page + detail page). Setting this correctly prevents underestimating proxy fees.
 - **Why do we show multiple proxy providers?** ScrapeIT often sources bandwidth from several partners. Listing them helps explain price differences and gives procurement optionality.
 - **Why is there a margin slider?** Some engagements need extra buffer for management overhead or compliance work. Adjusting it keeps margins consistent without editing every line item.
+- **Can we adjust the multipliers?** Yes—each boost (risk, complexity, waste, maintenance, proxy penalty) lives under Model Tuning so you can match historic productivity or risk appetite without redeploying code.
 
 Keep this document handy when walking customers through the calculator—you can quote the exact formulas without opening the codebase.
